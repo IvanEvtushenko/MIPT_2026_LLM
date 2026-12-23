@@ -16,8 +16,6 @@ from trl import GRPOConfig, GRPOTrainer
 from common import MAX_NEW_TOKENS, TEMPERATURE, build_prompt, load_model, load_tokenizer, train_tasks
 from score import extract_answer, is_correct
 
-FORMAT_BONUS = 0.2
-
 
 def correct_reward(completions, answer, **kwargs):
     """Награда из условия: 1, если число после «####» совпало с эталоном."""
@@ -37,11 +35,11 @@ def strict_format(text):
 FORMATS = {"loose": (loose_format, "есть «####» и число"), "strict": (strict_format, "решение закончено строкой «#### число»")}
 
 
-def plot(history, path, format_label, window=20):
+def plot(history, path, format_label, bonus, window=20):
     steps = [h["step"] for h in history if "rewards/correct_reward/mean" in h]
     fig, ax = plt.subplots(figsize=(8, 4.5))
     for key, label, color, scale in [("rewards/correct_reward/mean", "верный ответ", "#2a78d6", 1),
-                                     ("rewards/format_reward/mean", format_label, "#eb6834", 1 / FORMAT_BONUS)]:
+                                     ("rewards/format_reward/mean", format_label, "#eb6834", 1 / bonus)]:
         y = [h[key] * scale for h in history if key in h]
         smooth = [sum(y[max(0, i - window + 1):i + 1]) / len(y[max(0, i - window + 1):i + 1]) for i in range(len(y))]
         ax.plot(steps, y, color=color, alpha=0.2, lw=0.8)
@@ -63,6 +61,7 @@ def main():
     ap.add_argument("--beta", type=float, default=0.05, help="вес KL-штрафа к базовой модели")
     ap.add_argument("--accum", type=int, default=2, help="пачек по 8 решений на один шаг оптимизатора")
     ap.add_argument("--format-reward", choices=list(FORMATS), default="strict")
+    ap.add_argument("--format-bonus", type=float, default=0.5)
     ap.add_argument("--scale-rewards", choices=["group", "none"], default="none", help="нормировка награды на std группы")
     ap.add_argument("--max-steps", type=int, default=-1)
     ap.add_argument("--plot", default="reward_curve.png")
@@ -84,8 +83,8 @@ def main():
     check_format, format_label = FORMATS[args.format_reward]
 
     def format_reward(completions, **kwargs):
-        """Небольшая добавка за формат, верный ответ стоит в пять раз дороже."""
-        return [FORMAT_BONUS * check_format(c) for c in completions]
+        """Добавка за формат, верный ответ стоит дороже."""
+        return [args.format_bonus * check_format(c) for c in completions]
 
     trainer = GRPOTrainer(
         model=load_model(), processing_class=tok, train_dataset=data, reward_funcs=[logged_correct, format_reward],
@@ -111,7 +110,7 @@ def main():
     with open(f"runs/{args.name}.json", "w") as f:
         json.dump(info, f, indent=1)
     if args.plot:
-        plot(history, args.plot, format_label)
+        plot(history, args.plot, format_label, args.format_bonus)
     print({k: v for k, v in info.items() if k != "log"})
 
 

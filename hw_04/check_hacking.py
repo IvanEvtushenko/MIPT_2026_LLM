@@ -20,9 +20,9 @@ def stats(name, rows):
 
 
 ref = {r["id"]: r["answer"] for r in load_jsonl("data/dev.jsonl")}
-for name in ("base", "dpo", "dpo_short", "dpo_sft2", "dpo_all_pairs", "dpo_beta01", "dpo_beta03", "dpo_overfit", "grpo", "grpo_const", "grpo_loose"):
+for name in ("base", "dpo", "dpo_short", "dpo_u4", "dpo_c380", "dpo_sft2", "dpo_all_pairs", "dpo_beta01", "dpo_beta03", "dpo_overfit", "grpo", "grpo_bonus02", "grpo_const", "grpo_loose"):
     stats(f"dev, {name}", [(r["text"], is_correct(r["text"], ref[r["id"]])) for r in load_jsonl(f"runs/dev_{name}.jsonl")])
-for run in ("grpo_loose", "grpo_const", "grpo"):
+for run in ("grpo_loose", "grpo_const", "grpo_bonus02", "grpo"):
     log = load_jsonl(f"runs/{run}_completions.jsonl")
     part = (max(r["step"] for r in log) + 1) / 5
     for k in range(5):

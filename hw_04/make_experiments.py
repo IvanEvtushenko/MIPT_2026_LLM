@@ -7,7 +7,7 @@ from score import compare, read_jsonl, score
 
 REF = read_jsonl("data/dev.jsonl")[0]
 PAIRS = json.load(open("runs/collect_pairs.json"))
-RUNS = [("base", "none"), ("dpo_beta01", "dpo"), ("dpo_beta03", "dpo"), ("dpo_overfit", "dpo"), ("dpo_all_pairs", "dpo"), ("dpo_sft2", "dpo"), ("dpo_short", "dpo"), ("dpo", "dpo"), ("grpo_loose", "grpo"), ("grpo_const", "grpo"), ("grpo", "grpo")]
+RUNS = [("base", "none"), ("dpo_beta01", "dpo"), ("dpo_beta03", "dpo"), ("dpo_overfit", "dpo"), ("dpo_all_pairs", "dpo"), ("dpo_sft2", "dpo"), ("dpo_short", "dpo"), ("dpo_u4", "dpo"), ("dpo_c380", "dpo"), ("dpo", "dpo"), ("grpo_loose", "grpo"), ("grpo_const", "grpo"), ("grpo_bonus02", "grpo"), ("grpo", "grpo")]
 
 base = score(read_jsonl("runs/dev_base.jsonl")[0], REF)
 with open("experiments.csv", "w", newline="") as f:

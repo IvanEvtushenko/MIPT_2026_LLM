@@ -23,12 +23,16 @@ def main():
                     help="short — только пары, где верное решение не длиннее неверного")
     ap.add_argument("--unfinished-copies", type=int, default=2,
                     help="сколько раз добавить пары, где неверное решение не дошло до «####»")
+    ap.add_argument("--max-chosen-chars", type=int, default=0,
+                    help="отбросить пары, где верное решение длиннее, 0 — без отбора")
     ap.add_argument("--max-steps", type=int, default=214)
     args = ap.parse_args()
 
     pairs = [{k: p[k] for k in ("prompt", "chosen", "rejected")} for p in load_jsonl("dpo_pairs.jsonl")]
     if args.pairs == "short":
         pairs = [p for p in pairs if len(p["chosen"]) <= len(p["rejected"])]
+    if args.max_chosen_chars:
+        pairs = [p for p in pairs if len(p["chosen"]) <= args.max_chosen_chars]
     pairs += [p for p in pairs if "####" not in p["rejected"]] * args.unfinished_copies
     pairs = Dataset.from_list(pairs)
     trainer = DPOTrainer(
