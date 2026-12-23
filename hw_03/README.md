@@ -26,7 +26,7 @@ cp -r /tmp/llm_mipt/homeworks/hw03_lora_tools/data .
 
 ```bash
 wget https://github.com/IvanEvtushenko/MIPT_2026_LLM/releases/download/hw03-adapter/hw03_adapter.zip
-unzip hw03_adapter.zip -d adapters/final
+mkdir -p adapters && unzip hw03_adapter.zip -d adapters/final
 
 python predict.py --adapter adapters/final --input data/test_inputs.jsonl --output test_answers.jsonl
 python predict.py --adapter none --input data/test_inputs.jsonl --output test_answers_base.jsonl
